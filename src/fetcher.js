@@ -509,7 +509,7 @@ async function ensureFreshDraws() {
 
   const cooldownMs = missingToday ? 3 * 60 * 1000 : 30 * 60 * 1000;
   const shouldAutoSync =
-    draws.length === 0 ||
+    draws.length < 180 ||
     ((missingToday || missingYesterday) && Date.now() - lastServerlessSyncMs > cooldownMs);
 
   if (shouldAutoSync) {
