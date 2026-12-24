@@ -192,20 +192,24 @@ function renderPredictionHero(pred) {
   const sp = pred.specialPrize;
   if (sp) {
     document.getElementById('specialPredBox').innerHTML = `
-      <div class="sp-row">
-        <span class="sp-label">Chạm Đề mạnh:</span>
-        ${sp.topTouches
-          .map((t) => `<span class="mini-pill" title="Nghỉ ${t.touchGan} ngày">Chạm ${t.digit}</span>`)
-          .join('')}
+      <div class="sp-group">
+        <span class="sp-label">Chạm Đề xác suất cao:</span>
+        <div class="sp-pills-grid">
+          ${sp.topTouches
+            .map((t) => `<span class="mini-pill" title="Nghỉ ${t.touchGan} ngày">Chạm ${t.digit}</span>`)
+            .join('')}
+        </div>
       </div>
-      <div class="sp-row">
-        <span class="sp-label">Tổng Đề đẹp:</span>
-        ${sp.topSums
-          .map((s) => `<span class="mini-pill" title="Gan ${s.gan} ngày">Tổng ${s.sum}</span>`)
-          .join('')}
+      <div class="sp-group">
+        <span class="sp-label">Tổng Đề tiềm năng:</span>
+        <div class="sp-pills-grid">
+          ${sp.topSums
+            .map((s) => `<span class="mini-pill" title="Gan ${s.gan} ngày">Tổng ${s.sum}</span>`)
+            .join('')}
+        </div>
       </div>
-      <div>
-        <div class="sp-label mb-12">Dàn 12 số Đặc Biệt xác suất cao:</div>
+      <div class="sp-group">
+        <span class="sp-label">Dàn 12 số Đặc Biệt chọn lọc:</span>
         <div class="de-grid">
           ${sp.topDeNumbers
             .map((d) => `<span class="de-chip" data-num="${d.number}">${d.number}</span>`)
@@ -259,16 +263,19 @@ function renderPrizeBoard(draw) {
   const tbody = document.querySelector('#prizeTable tbody');
   tbody.innerHTML = rows
     .map(
-      (r) => `
+      (r) => {
+        const items = r.items || [];
+        return `
       <tr class="${r.cls}">
         <td class="prize-tier-name">${r.label}</td>
         <td>
-          <div class="prize-nums-wrap">
-            ${(r.items || []).map(formatPrizeNumHTML).join('')}
+          <div class="prize-nums-wrap tier-count-${items.length}">
+            ${items.map(formatPrizeNumHTML).join('')}
           </div>
         </td>
       </tr>
-    `
+    `;
+      }
     )
     .join('');
 
@@ -371,18 +378,20 @@ function renderLoGanTable(loGanList) {
 
       return `
         <tr>
-          <td><span class="hbar-num" style="cursor:pointer" data-num="${item.number}">${item.number}</span></td>
-          <td class="mono"><strong>${item.currentGan}</strong> ngày</td>
-          <td class="mono">${item.maxGan} ngày</td>
-          <td>
-            <div class="gan-progress">
-              <div class="gan-progress-fill" style="width:${item.ganRatioPct}%;background:${color}"></div>
-            </div>
-            <span class="mono">${item.ganRatioPct}%</span>
+          <td data-label="Con số"><span class="hbar-num" style="cursor:pointer" data-num="${item.number}">${item.number}</span></td>
+          <td data-label="Chưa về" class="mono"><strong>${item.currentGan}</strong> ngày</td>
+          <td data-label="Gan cực đại" class="mono">${item.maxGan} ngày</td>
+          <td data-label="Tỷ lệ chạm đỉnh">
+            <span>
+              <span class="gan-progress">
+                <span class="gan-progress-fill" style="display:block;width:${item.ganRatioPct}%;background:${color}"></span>
+              </span>
+              <span class="mono">${item.ganRatioPct}%</span>
+            </span>
           </td>
-          <td class="mono">${item.avgCycle} ngày</td>
-          <td class="mono">${item.lastSeenDate || '-'}</td>
-          <td><span class="badge-status ${badgeCls}">${item.status}</span></td>
+          <td data-label="Chu kỳ TB" class="mono">${item.avgCycle} ngày</td>
+          <td data-label="Về gần nhất" class="mono">${item.lastSeenDate || '-'}</td>
+          <td data-label="Trạng thái"><span class="badge-status ${badgeCls}">${item.status}</span></td>
         </tr>
       `;
     })
@@ -395,10 +404,10 @@ function renderVerticalChart(elId, values, labelPrefix, barClass = '') {
     .map((v, idx) => {
       const hPct = Math.max(6, Math.round((v / maxVal) * 100));
       return `
-        <div class="vbar-col">
+        <div class="vbar-col" title="${labelPrefix}${idx}: ${v} lần">
           <span class="vbar-count">${v}</span>
           <div class="vbar-bar ${barClass}" style="height:${hPct}%"></div>
-          <span class="vbar-label">${labelPrefix}${idx}</span>
+          <span class="vbar-label">${idx}</span>
         </div>
       `;
     })
@@ -478,9 +487,9 @@ function renderBacktestAndLogs(backtest, logs) {
             : `<span class="badge-status badge-danger">Trượt</span>`;
         return `
           <tr>
-            <td class="mono">${rec.dateFormatted}</td>
-            <td>${chips}</td>
-            <td>${summary}</td>
+            <td data-label="Ngày quay" class="mono">${rec.dateFormatted}</td>
+            <td data-label="Top 10 Dự đoán" class="cell-full"><div>${chips}</div></td>
+            <td data-label="Kết quả">${summary}</td>
           </tr>
         `;
       })
@@ -492,10 +501,10 @@ function renderBacktestAndLogs(backtest, logs) {
     .map(
       (l) => `
       <tr>
-        <td class="mono">${l.vnTime || '-'}</td>
-        <td>${l.trigger}</td>
-        <td class="mono">${l.latestDate || '-'} (+${l.addedCount || 0})</td>
-        <td>
+        <td data-label="Thời gian" class="mono">${l.vnTime || '-'}</td>
+        <td data-label="Nguồn">${l.trigger}</td>
+        <td data-label="Kỳ mới nhất" class="mono">${l.latestDate || '-'} (+${l.addedCount || 0})</td>
+        <td data-label="Trạng thái">
           <span class="badge-status ${l.status === 'success' ? 'badge-ok' : 'badge-warn'}">
             ${l.status === 'success' ? 'Thành công' : 'Cảnh báo'}
           </span>
@@ -525,7 +534,7 @@ async function openNumberDetailModal(num) {
       `Hạng dự đoán kỳ tới: #${d.rank}/100 • Xác suất ước lượng: ${d.probabilityPct}%`;
 
     body.innerHTML = `
-      <div class="kpi-strip mb-16" style="grid-template-columns:repeat(4,1fr)">
+      <div class="modal-kpi-grid mb-16">
         <div class="subcard">
           <div class="kpi-label">Tần suất (${state.windowSize} kỳ)</div>
           <div class="kpi-value mono">${d.windowTotalFlashes} nháy</div>
@@ -537,14 +546,14 @@ async function openNumberDetailModal(num) {
           <div class="kpi-sub">Cực đại: ${d.maxGan} ngày</div>
         </div>
         <div class="subcard">
-          <div class="kpi-label">Chu kỳ trung bình</div>
+          <div class="kpi-label">Chu kỳ TB</div>
           <div class="kpi-value mono">${d.avgCycle} ngày</div>
           <div class="kpi-sub">Độ lệch: ±${d.stdCycle}</div>
         </div>
         <div class="subcard">
           <div class="kpi-label">Điểm tổng hợp</div>
           <div class="kpi-value mono text-emerald">${d.compositeScore}</div>
-          <div class="kpi-sub">Trên thang 100</div>
+          <div class="kpi-sub">Thang 100</div>
         </div>
       </div>
 
@@ -567,12 +576,12 @@ async function openNumberDetailModal(num) {
           .join('')}
       </div>
 
-      <h4 class="mb-12">Bạc nhớ Markov: Khi số ${num} xuất hiện, kỳ hôm sau thường về số nào?</h4>
-      <div class="de-grid">
+      <h4 class="mb-12">Bạc nhớ Markov: Sau khi ${num} về, kỳ hôm sau hay nổ:</h4>
+      <div class="followers-grid">
         ${d.topFollowers
           .map(
             (f) =>
-              `<span class="mini-pill" data-num="${f.number}">Số ${f.number}: ${f.ratePct}% (${f.count} lần)</span>`
+              `<span class="mini-pill" data-num="${f.number}">Số ${f.number}: ${f.ratePct}% (${f.count}l)</span>`
           )
           .join('')}
       </div>
