@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#090d16" />
   <title>XSMB Analytics — Thống Kê & Dự Đoán Xác Suất Xổ Số Miền Bắc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,12 +11,12 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Top Navigation & Auto-Sync Status Header -->
+  <!-- Sticky Primary Topbar -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-icon">XS</div>
-        <div>
+        <div class="brand-text">
           <h1 class="brand-title">XSMB Probabilities &amp; Analytics</h1>
           <p class="brand-sub">Hệ thống thống kê &amp; dự đoán xác suất Xổ Số Miền Bắc tự động</p>
         </div>
@@ -33,8 +34,8 @@
         </button>
 
         <div class="window-select-wrap">
-          <label for="windowSelect">Khung thống kê:</label>
-          <select id="windowSelect">
+          <label for="windowSelect" class="hide-mobile">Khung thống kê:</label>
+          <select id="windowSelect" aria-label="Chọn khung thống kê">
             <option value="30">30 kỳ gần nhất</option>
             <option value="60">60 kỳ gần nhất</option>
             <option value="100" selected>100 kỳ gần nhất</option>
@@ -43,19 +44,22 @@
           </select>
         </div>
 
-        <button class="btn btn-secondary" id="btnOpenManual" title="Nhập hoặc sửa kết quả thủ công">
-          + Nhập KQ
-        </button>
-        <button class="btn btn-primary" id="btnSyncNow">
-          <span id="syncBtnIcon">↻</span>
-          <span id="syncBtnText">Cập nhật ngay</span>
-        </button>
+        <div class="action-btns">
+          <button class="btn btn-secondary" id="btnOpenManual" title="Nhập hoặc sửa kết quả thủ công">
+            <span>+</span>
+            <span class="btn-label-manual">Nhập KQ</span>
+          </button>
+          <button class="btn btn-primary" id="btnSyncNow">
+            <span id="syncBtnIcon">↻</span>
+            <span id="syncBtnText">Cập nhật ngay</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <!-- Summary KPI Strip -->
+    <!-- Summary KPI Strip (4 cols desktop, 2x2 compact grid mobile) -->
     <section class="kpi-strip" id="kpiStrip">
       <div class="kpi-card">
         <span class="kpi-label">Kỳ dữ liệu mới nhất</span>
@@ -63,7 +67,7 @@
         <span class="kpi-sub" id="kpiTotalDraws">-- kỳ lưu trữ</span>
       </div>
       <div class="kpi-card highlight-gold">
-        <span class="kpi-label">Giải Đặc Biệt gần nhất</span>
+        <span class="kpi-label">Giải ĐB gần nhất</span>
         <strong class="kpi-value mono text-gold" id="kpiLatestSpecial">-----</strong>
         <span class="kpi-sub" id="kpiLatestDe">Đề về: --</span>
       </div>
@@ -73,9 +77,9 @@
         <span class="kpi-sub">Mô hình Ensemble 5 nhân tố</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">Kiểm định thực tế (15 kỳ)</span>
+        <span class="kpi-label">Kiểm định (15 kỳ)</span>
         <strong class="kpi-value mono" id="kpiBacktestRate">--%</strong>
-        <span class="kpi-sub" id="kpiBacktestAvg">TB -- số trúng / kỳ (Top 10)</span>
+        <span class="kpi-sub" id="kpiBacktestAvg">TB -- nháy / kỳ</span>
       </div>
     </section>
 
@@ -85,10 +89,10 @@
         <div>
           <div class="eyebrow">DỰ BÁO XÁC SUẤT THỐNG KÊ KỲ TIẾP THEO</div>
           <h2 class="panel-title">
-            Dự đoán cho ngày <span id="predTargetDate" class="text-emerald">--/--/----</span>
+            Dự đoán ngày <span id="predTargetDate" class="text-emerald">--/--/----</span>
           </h2>
           <p class="panel-desc">
-            Tổng hợp từ dữ liệu đến hết ngày <strong id="predBasedOnDate">--/--/----</strong>. Xác suất nền lý thuyết cho 1 số bất kỳ xuất hiện trong 27 giải là <strong>23.77%</strong>. Nhấn vào bất kỳ con số nào để xem chi tiết lịch sử &amp; cầu chạy.
+            Tổng hợp đến hết ngày <strong id="predBasedOnDate">--/--/----</strong> (xác suất nền lý thuyết: <strong>23.77%</strong>). Chạm vào bất kỳ con số nào để xem chi tiết cầu chạy &amp; lịch sử 30 kỳ.
           </p>
         </div>
         <div class="model-weights-badge">
@@ -101,31 +105,29 @@
       </div>
 
       <!-- Top 3 Spotlight Cards -->
-      <div class="spotlight-grid" id="top3Grid">
-        <!-- Populated by JS -->
-      </div>
+      <div class="spotlight-grid" id="top3Grid"></div>
 
-      <!-- Secondary Prediction Grid: Top 12 Lô + Song Thủ + Giải Đặc Biệt -->
+      <!-- Secondary Prediction Grid -->
       <div class="pred-subgrid">
         <div class="subcard">
           <div class="subcard-header">
-            <h3>Top 12 Lô Tô Xác Suất Cao Nhất</h3>
-            <span class="tag">Xếp hạng #1 → #12</span>
+            <h3>Top 12 Lô Tô Xác Suất Cao</h3>
+            <span class="tag">#1 → #12</span>
           </div>
           <div class="top12-grid" id="top12Grid"></div>
         </div>
 
         <div class="subcard">
           <div class="subcard-header">
-            <h3>Top Cặp Song Thủ Đối Xứng (AB - BA)</h3>
-            <span class="tag">XS nổ ít nhất 1 số</span>
+            <h3>Cặp Song Thủ Đối Xứng</h3>
+            <span class="tag">XS nổ ≥ 1 số</span>
           </div>
           <div class="pairs-list" id="symmetricPairsList"></div>
         </div>
 
         <div class="subcard">
           <div class="subcard-header">
-            <h3>Phân Tích &amp; Dự Đoán Giải Đặc Biệt (Đề)</h3>
+            <h3>Dự Đoán Giải Đặc Biệt (Đề)</h3>
             <span class="tag tag-gold">2 số cuối ĐB</span>
           </div>
           <div id="specialPredBox" class="special-pred-box"></div>
@@ -138,33 +140,33 @@
       <div class="panel-header">
         <div>
           <div class="eyebrow">BẢNG MỞ THƯỞNG CHÍNH THỨC</div>
-          <h2 class="panel-title">Kết quả Xổ Số Miền Bắc — <span id="drawTitleDate">--/--/----</span></h2>
+          <h2 class="panel-title">Kết quả XSMB — <span id="drawTitleDate">--/--/----</span></h2>
         </div>
         <div class="draw-nav">
-          <button class="btn btn-sm" id="btnPrevDraw" title="Kỳ trước">◀ Kỳ trước</button>
+          <button class="btn btn-sm" id="btnPrevDraw" title="Kỳ trước">
+            <span>◀</span><span class="nav-btn-txt"> Kỳ trước</span>
+          </button>
           <select id="drawDateSelect" aria-label="Chọn ngày xem kết quả"></select>
-          <button class="btn btn-sm" id="btnNextDraw" title="Kỳ sau">Kỳ sau ▶</button>
+          <button class="btn btn-sm" id="btnNextDraw" title="Kỳ sau">
+            <span class="nav-btn-txt">Kỳ sau </span><span>▶</span>
+          </button>
         </div>
       </div>
 
       <div class="result-layout">
-        <!-- Traditional 27-prize table -->
         <div class="prize-board-wrap">
           <table class="prize-table" id="prizeTable">
-            <tbody>
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody></tbody>
           </table>
         </div>
 
-        <!-- Loto Head & Tail quick lookup -->
         <div class="headtail-wrap">
           <div class="ht-card">
-            <h4>Bảng Đầu Lô Tô</h4>
+            <h4>Đầu Lô Tô</h4>
             <table class="ht-table" id="headBoard"></table>
           </div>
           <div class="ht-card">
-            <h4>Bảng Đuôi Lô Tô</h4>
+            <h4>Đuôi Lô Tô</h4>
             <table class="ht-table" id="tailBoard"></table>
           </div>
         </div>
@@ -173,12 +175,14 @@
 
     <!-- DEEP ANALYTICS TABS -->
     <section class="panel analytics-panel">
-      <div class="tabs-bar" role="tablist">
-        <button class="tab-btn active" data-tab="tab-heatmap">🔥 Bản đồ nhiệt 00–99 &amp; Tần suất</button>
-        <button class="tab-btn" data-tab="tab-logan">⏳ Thống kê Lô Gan &amp; Chu kỳ</button>
-        <button class="tab-btn" data-tab="tab-headtail">📊 Phân phối Đầu - Đuôi &amp; Tổng Đề</button>
-        <button class="tab-btn" data-tab="tab-pairs">🔗 Cặp số hay đi cùng &amp; Phương pháp</button>
-        <button class="tab-btn" data-tab="tab-backtest">✅ Kiểm định thực tế &amp; Nhật ký 20:00</button>
+      <div class="tabs-scroll-wrap">
+        <div class="tabs-bar" role="tablist">
+          <button class="tab-btn active" data-tab="tab-heatmap">🔥 Bản đồ nhiệt 00–99</button>
+          <button class="tab-btn" data-tab="tab-logan">⏳ Lô Gan &amp; Chu kỳ</button>
+          <button class="tab-btn" data-tab="tab-headtail">📊 Đầu - Đuôi &amp; Tổng</button>
+          <button class="tab-btn" data-tab="tab-pairs">🔗 Cặp đi cùng &amp; Mô hình</button>
+          <button class="tab-btn" data-tab="tab-backtest">✅ Kiểm định &amp; Nhật ký</button>
+        </div>
       </div>
 
       <!-- TAB 1: Heatmap 00-99 & Top/Least Frequent -->
@@ -186,13 +190,13 @@
         <div class="heatmap-header">
           <div>
             <h3>Ma trận nhiệt độ &amp; xác suất 100 số (00 – 99)</h3>
-            <p class="muted">Màu sắc thể hiện tần suất xuất hiện trong khung thống kê đang chọn. Nhấp vào từng ô để mở hồ sơ phân tích chi tiết của con số đó.</p>
+            <p class="muted">Chạm vào từng con số để mở hồ sơ phân tích chu kỳ &amp; bạc nhớ riêng.</p>
           </div>
           <div class="heatmap-legend">
-            <span class="leg-item"><i class="sw sw-cold"></i> Lạnh (Ít về)</span>
-            <span class="leg-item"><i class="sw sw-mid"></i> Trung bình</span>
+            <span class="leg-item"><i class="sw sw-cold"></i> Lạnh</span>
+            <span class="leg-item"><i class="sw sw-mid"></i> TB</span>
             <span class="leg-item"><i class="sw sw-warm"></i> Ấm</span>
-            <span class="leg-item"><i class="sw sw-hot"></i> Nóng (Về nhiều)</span>
+            <span class="leg-item"><i class="sw sw-hot"></i> Nóng</span>
           </div>
         </div>
 
@@ -200,11 +204,11 @@
 
         <div class="two-col-charts">
           <div class="chart-box">
-            <h4>Top 15 Số Về Nhiều Nhất (Tổng số nháy)</h4>
+            <h4>Top 15 Số Về Nhiều Nhất</h4>
             <div id="topFreqBars" class="hbar-list"></div>
           </div>
           <div class="chart-box">
-            <h4>Top 15 Số Về Ít Nhất (Tổng số nháy)</h4>
+            <h4>Top 15 Số Về Ít Nhất</h4>
             <div id="leastFreqBars" class="hbar-list"></div>
           </div>
         </div>
@@ -212,20 +216,20 @@
 
       <!-- TAB 2: Lô Gan -->
       <div class="tab-pane" id="tab-logan">
-        <div class="section-intro">
-          <h3>Bảng Theo Dõi Lô Gan &amp; Ngưỡng Cực Đại Lịch Sử</h3>
-          <p class="muted">Liệt kê các số đã vắng mặt từ 6 kỳ liên tiếp trở lên, đối chiếu với chu kỳ xuất hiện trung bình và kỷ lục gan cực đại trong toàn bộ dữ liệu lịch sử.</p>
+        <div class="section-intro mb-12">
+          <h3>Bảng Theo Dõi Lô Gan &amp; Ngưỡng Cực Đại</h3>
+          <p class="muted">Các số vắng mặt từ 6 kỳ liên tiếp trở lên so với chu kỳ trung bình và gan cực đại lịch sử.</p>
         </div>
         <div class="table-responsive">
-          <table class="data-table" id="loGanTable">
+          <table class="data-table mobile-cards-table" id="loGanTable">
             <thead>
               <tr>
                 <th>Con số</th>
-                <th>Số ngày chưa về</th>
-                <th>Gan cực đại lịch sử</th>
+                <th>Chưa về</th>
+                <th>Gan cực đại</th>
                 <th>Tỷ lệ chạm đỉnh</th>
                 <th>Chu kỳ TB</th>
-                <th>Lần về gần nhất</th>
+                <th>Về gần nhất</th>
                 <th>Trạng thái</th>
               </tr>
             </thead>
@@ -238,22 +242,22 @@
       <div class="tab-pane" id="tab-headtail">
         <div class="two-col-charts">
           <div class="chart-box">
-            <h4>Tần suất Đầu Lô Tô (Đầu 0 → Đầu 9)</h4>
+            <h4>Tần suất Đầu Lô Tô (Đầu 0 → 9)</h4>
             <div id="chartLotoHeads" class="vbar-chart"></div>
           </div>
           <div class="chart-box">
-            <h4>Tần suất Đuôi Lô Tô (Đuôi 0 → Đuôi 9)</h4>
+            <h4>Tần suất Đuôi Lô Tô (Đuôi 0 → 9)</h4>
             <div id="chartLotoTails" class="vbar-chart"></div>
           </div>
         </div>
 
         <div class="two-col-charts mt-20">
           <div class="chart-box">
-            <h4>Phân bố Tổng Giải Đặc Biệt (Tổng 0 → Tổng 9)</h4>
+            <h4>Phân bố Tổng Giải Đặc Biệt (Tổng 0 → 9)</h4>
             <div id="chartDeSums" class="vbar-chart"></div>
           </div>
           <div class="chart-box">
-            <h4>Tỷ lệ Chẵn / Lẻ (Lô Tô &amp; Giải Đặc Biệt)</h4>
+            <h4>Tỷ lệ Chẵn / Lẻ (Lô Tô &amp; Đặc Biệt)</h4>
             <div id="paritySummaryBox" class="parity-box"></div>
           </div>
         </div>
@@ -263,16 +267,16 @@
       <div class="tab-pane" id="tab-pairs">
         <div class="two-col-charts">
           <div class="chart-box">
-            <h4>Top Cặp Số Hay Xuất Hiện Cùng Nhau Trong 1 Kỳ</h4>
-            <p class="muted mb-12">Hệ số Lift &gt; 1.0 cho thấy hai số xuất hiện cùng nhau cao hơn mức độc lập ngẫu nhiên.</p>
+            <h4>Top Cặp Số Hay Về Cùng Nhau Trong 1 Kỳ</h4>
+            <p class="muted mb-12">Hệ số Lift &gt; 1.0 thể hiện mức cộng hưởng cao hơn xác suất ngẫu nhiên độc lập.</p>
             <div class="table-responsive">
               <table class="data-table" id="coPairsTable">
                 <thead>
                   <tr>
                     <th>Cặp số</th>
-                    <th>Số kỳ đi cùng</th>
-                    <th>Tỷ lệ kỳ</th>
-                    <th>Hệ số cộng hưởng (Lift)</th>
+                    <th>Số kỳ</th>
+                    <th>Tỷ lệ</th>
+                    <th>Lift</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -281,31 +285,31 @@
           </div>
 
           <div class="chart-box methodology-card">
-            <h4>Giải thích Mô hình Xác Suất Thống Kê 5 Nhân Tố</h4>
+            <h4>Giải thích Mô hình Xác Suất 5 Nhân Tố</h4>
             <ul class="method-list">
               <li>
-                <strong>1. Xích Markov Bậc 1 — Bạc Nhớ Xác Suất (27%):</strong>
-                Tính xác suất có điều kiện <code>P(X ngày t+1 | Tập kết quả ngày t)</code> có làm mượt Bayes trên toàn bộ lịch sử mở thưởng.
+                <strong>1. Xích Markov Bậc 1 — Bạc Nhớ (27%):</strong>
+                Xác suất chuyển tiếp có điều kiện <code>P(X ngày t+1 | Kết quả ngày t)</code> làm mượt Bayes trên toàn bộ lịch sử.
               </li>
               <li>
                 <strong>2. Tần Suất Trọng Số Mũ EWMA (26%):</strong>
-                Đo lường phong độ xuất hiện với hệ số suy giảm theo thời gian (<code>λ = 0.955^Δt</code>), ưu tiên các cầu số đang vào nhịp ổn định.
+                Đo phong độ xuất hiện gần đây với hệ số suy giảm theo thời gian (<code>λ = 0.955^Δt</code>).
               </li>
               <li>
-                <strong>3. Phân Tích Sống Sót &amp; Điểm Rơi Chu Kỳ (24%):</strong>
-                Ước lượng chu kỳ lặp trung bình <code>μ</code> và độ lệch chuẩn <code>σ</code> của từng số; cộng điểm khi thời gian nghỉ tiệm cận điểm rơi tự nhiên và cảnh báo riêng các số rơi vào vùng Lô Gan sâu.
+                <strong>3. Phân Tích Sống Sót &amp; Chu Kỳ (24%):</strong>
+                Ước lượng chu kỳ lặp trung bình <code>μ</code> và độ lệch chuẩn <code>σ</code>; ưu tiên điểm rơi tự nhiên và tách riêng cảnh báo Lô Gan sâu.
               </li>
               <li>
                 <strong>4. Tương Quan Thứ Trong Tuần (13%):</strong>
-                Phân tích lịch sử riêng của các kỳ mở thưởng cùng Thứ với ngày dự đoán (mỗi ngày quay tại các hội đồng/lồng cầu theo lịch cố định).
+                Thống kê lịch sử theo đúng Thứ mở thưởng của kỳ kế tiếp.
               </li>
               <li>
-                <strong>5. Cân Bằng Đầu - Đuôi &amp; Cầu Lộn Đối Xứng (10%):</strong>
-                Kết hợp xu hướng đầu/đuôi 30 kỳ gần nhất và hiệu ứng đối xứng <code>AB ↔ BA</code>.
+                <strong>5. Đầu - Đuôi &amp; Cầu Lộn Đối Xứng (10%):</strong>
+                Kết hợp xu hướng đầu/đuôi 30 kỳ và đối xứng <code>AB ↔ BA</code>.
               </li>
             </ul>
             <div class="disclaimer-box">
-              <strong>Lưu ý khoa học:</strong> Xổ số kiến thiết là quá trình quay số ngẫu nhiên độc lập. Mọi phân tích xác suất thống kê trên trang nhằm mục đích nghiên cứu dữ liệu, tham khảo xu hướng lịch sử và không đảm bảo chắc chắn kết quả tương lai.
+              <strong>Lưu ý khoa học:</strong> Xổ số kiến thiết là quá trình quay số ngẫu nhiên độc lập. Các chỉ số xác suất thống kê phục vụ mục đích phân tích dữ liệu lịch sử tham khảo.
             </div>
           </div>
         </div>
@@ -315,15 +319,15 @@
       <div class="tab-pane" id="tab-backtest">
         <div class="two-col-charts">
           <div class="chart-box">
-            <h4>Kiểm định Walk-Forward 15 kỳ quay gần nhất</h4>
-            <p class="muted mb-12">Hệ thống giả lập quay ngược thời gian, chỉ dùng dữ liệu trước ngày quay để dự đoán Top 10 số, sau đó đối chiếu kết quả thực tế (số màu xanh là dự đoán trúng).</p>
+            <h4>Kiểm định Walk-Forward 15 kỳ gần nhất</h4>
+            <p class="muted mb-12">Đối chiếu Top 10 số dự đoán trước giờ quay với kết quả mở thưởng thực tế (ô màu xanh là số nổ).</p>
             <div class="table-responsive">
-              <table class="data-table" id="backtestTable">
+              <table class="data-table mobile-cards-table" id="backtestTable">
                 <thead>
                   <tr>
                     <th>Ngày mở thưởng</th>
                     <th>Top 10 Dự đoán trước giờ quay</th>
-                    <th>Kết quả trúng</th>
+                    <th>Kết quả</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -332,10 +336,10 @@
           </div>
 
           <div class="chart-box">
-            <h4>Nhật ký Tự động Cập nhật &amp; Tổng hợp Dữ liệu</h4>
-            <p class="muted mb-12">Hệ thống tự động kiểm tra và lấy kết quả mới hàng ngày theo khung giờ đã hẹn (mặc định 20:00 giờ Việt Nam).</p>
+            <h4>Nhật ký Tự động Cập nhật 20:00</h4>
+            <p class="muted mb-12">Lịch sử đồng bộ dữ liệu tự động và tổng hợp xác suất hàng ngày.</p>
             <div class="table-responsive">
-              <table class="data-table" id="syncLogsTable">
+              <table class="data-table mobile-cards-table" id="syncLogsTable">
                 <thead>
                   <tr>
                     <th>Thời gian (VN)</th>
@@ -364,22 +368,22 @@
             <p class="muted" id="modalNumSubtitle">Xếp hạng dự đoán kỳ tới: #--</p>
           </div>
         </div>
-        <button class="modal-close" data-close="numberModal">✕</button>
+        <button class="modal-close" data-close="numberModal" aria-label="Đóng">✕</button>
       </div>
       <div class="modal-body" id="numberModalBody"></div>
     </div>
   </div>
 
-  <!-- MODAL 2: Auto-Sync Schedule Settings (20:00 Daily) -->
+  <!-- MODAL 2: Auto-Sync Schedule Settings -->
   <div class="modal-backdrop hidden" id="scheduleModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>⏰ Cấu hình Tự động Cập nhật Kết quả Hàng ngày</h3>
-        <button class="modal-close" data-close="scheduleModal">✕</button>
+        <h3>⏰ Lịch Tự động Cập nhật Hàng ngày</h3>
+        <button class="modal-close" data-close="scheduleModal" aria-label="Đóng">✕</button>
       </div>
       <form id="scheduleForm" class="modal-body">
         <p class="muted mb-16">
-          Xổ số Miền Bắc mở thưởng lúc 18:15 – 18:30 hàng ngày. Mặc định vào <strong>20:00 tối</strong>, máy chủ sẽ tự động lấy kết quả mới, lưu vào CSDL và tính toán lại toàn bộ xác suất dự đoán cho ngày tiếp theo.
+          XSMB mở thưởng lúc 18:15 – 18:30 hàng ngày. Mặc định vào <strong>20:00 tối</strong>, hệ thống tự động lấy kết quả mới và tổng hợp lại xác suất cho ngày tiếp theo.
         </p>
         <label class="checkbox-row">
           <input type="checkbox" id="cfgAutoEnabled" checked />
@@ -409,22 +413,22 @@
   <div class="modal-backdrop hidden" id="manualModal">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3>📝 Nhập / Cập nhật Kết quả XSMB Thủ công</h3>
-        <button class="modal-close" data-close="manualModal">✕</button>
+        <h3>📝 Nhập Kết quả XSMB Thủ công</h3>
+        <button class="modal-close" data-close="manualModal" aria-label="Đóng">✕</button>
       </div>
       <form id="manualForm" class="modal-body">
-        <p class="muted mb-12">Dùng khi bạn muốn tự nhập nhanh kết quả vừa quay xong hoặc bổ sung kỳ mở thưởng tùy ý (các giải nhiều số cách nhau bởi dấu phẩy hoặc dấu gạch ngang).</p>
+        <p class="muted mb-12">Các giải có nhiều số cách nhau bởi dấu phẩy hoặc khoảng trắng.</p>
         <div class="form-grid-2">
           <div class="form-group">
             <label>Ngày mở thưởng</label>
             <input type="date" id="manDate" required />
           </div>
           <div class="form-group">
-            <label>Giải Đặc Biệt (1 số - 5 chữ số)</label>
+            <label>Giải Đặc Biệt (5 chữ số)</label>
             <input type="text" id="manSpecial" placeholder="VD: 45156" required />
           </div>
           <div class="form-group">
-            <label>Giải Nhất (1 số - 5 chữ số)</label>
+            <label>Giải Nhất (5 chữ số)</label>
             <input type="text" id="manP1" placeholder="VD: 60752" required />
           </div>
           <div class="form-group">
@@ -456,13 +460,12 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-close="manualModal">Đóng</button>
-          <button type="submit" class="btn btn-primary">Lưu &amp; Tính lại dự đoán</button>
+          <button type="submit" class="btn btn-primary">Lưu &amp; Tính lại</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
   <script src="/app.js"></script>
