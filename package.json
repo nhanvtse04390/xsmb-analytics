@@ -1,0 +1,13 @@
+{
+  "name": "xsmb-analytics-predictor",
+  "version": "1.0.0",
+  "description": "Hệ thống thống kê và dự đoán kết quả Xổ số Miền Bắc (XSMB) theo xác suất thống kê, tự động cập nhật hàng ngày lúc 20:00",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "sync": "node server.js --sync-only"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

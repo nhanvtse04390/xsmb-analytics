@@ -1,0 +1,7 @@
+{
+  "autoSyncEnabled": true,
+  "syncHour": 20,
+  "syncMinute": 0,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "defaultWindow": 100
+}

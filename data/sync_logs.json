@@ -1,0 +1,33 @@
+[
+  {
+    "timestamp": "2026-12-24T12:34:58.138Z",
+    "vnTime": "2026-12-24 19:34:58",
+    "trigger": "cli-sync",
+    "status": "success",
+    "addedCount": 501,
+    "updatedCount": 0,
+    "totalDraws": 501,
+    "latestDate": "2026-12-24",
+    "sourcesUsed": [
+      "GitHub Archive (500 kỳ)",
+      "XSKT RSS (9 kỳ mới nhất)"
+    ],
+    "errors": []
+  },
+  {
+    "timestamp": "2026-12-24T12:34:11.550Z",
+    "vnTime": "2026-12-24 19:34:11",
+    "trigger": "cli-sync",
+    "status": "error",
+    "addedCount": 0,
+    "updatedCount": 0,
+    "totalDraws": 0,
+    "latestDate": null,
+    "sourcesUsed": [],
+    "errors": [
+      "GitHub Archive: fetch failed",
+      "XSKT RSS: fetch failed",
+      "KQXS RSS: fetch failed"
+    ]
+  }
+]

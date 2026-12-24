@@ -1,0 +1,37 @@
+name: Auto Sync XSMB Daily 20h00 VN
+
+on:
+  schedule:
+    # 13:00 UTC = 20:00 Giờ Việt Nam (GMT+7) hàng ngày
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-xsmb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch latest XSMB results & update JSON database
+        run: node server.js --sync-only
+
+      - name: Commit & Push updated XSMB data (triggers Vercel auto-deploy)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/xsmb_draws.json data/sync_logs.json
+          if git diff --staged --quiet; then
+            echo "Không có kết quả mới cần cập nhật."
+          else
+            git commit -m "chore(data): auto-update XSMB results $(date +'%Y-%m-%d')"
+            git push
+          fi
