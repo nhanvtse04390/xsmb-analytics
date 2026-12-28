@@ -1,5 +1,19 @@
 [
   {
+    "timestamp": "2026-12-28T23:13:00.568Z",
+    "vnTime": "2026-12-29 06:13:00",
+    "trigger": "cli-sync",
+    "status": "success",
+    "addedCount": 1,
+    "updatedCount": 0,
+    "totalDraws": 505,
+    "latestDate": "2026-12-28",
+    "sourcesUsed": [
+      "XSKT RSS (9 kỳ mới nhất)"
+    ],
+    "errors": []
+  },
+  {
     "timestamp": "2026-12-27T18:22:34.856Z",
     "vnTime": "2026-12-28 01:22:34",
     "trigger": "cli-sync",
